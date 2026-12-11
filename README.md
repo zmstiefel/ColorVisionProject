@@ -1,12 +1,5 @@
-# Color Compatibility Checker
-
-## Description
-
-**version 1.0**
-
-This program serves as an interactive color vision checking tool designed to evaluate accessibility between color pairs. It allows users to input two color names and choose a specific test to run. The program can analyze whether the chosen pair represents a contrast issue or creates potential readability challenges for individuals with red-green color blindness. By running in a continuous loop, it enables designers and users to quickly evaluate multiple color combinations in a single session.
-
 **version 2.0**
+
 Version 2.0 improves the Color Compatibility Checker by allowing users to enter custom hexadecimal color codes instead of selecting from eight predetermined colors. Users can now enter between 2 and 20 colors, and the program automatically compares every possible pair.
 
 New Features
@@ -23,7 +16,7 @@ Saving Results: Users can save their colors and comparison results to color_resu
 
 New C++ Concepts
 
-Vectors: A vector<string> stores the user's hex codes.
+Vectors: A vector stores the user's hex codes.
 
 Functions: Six functions handle input validation, collecting colors, calculating luminance and contrast, displaying results, and saving results.
 
@@ -39,69 +32,71 @@ Improvements
 
 Version 1.0 only warned users about red-green combinations. Version 2.0 replaces this limited check with numerical contrast calculations and improves input validation. However, contrast calculations do not directly determine whether colors are distinguishable to people with colorblindness.
 
-## Developer
+## Getting Started
 
-Zoë Stiefel
+**version 3.0 Updates**
 
-## Example
+Version 3.0 improves the Color Compatibility Checker by expanding its functionality to address seven different types of colorblindness. All previous functionality from version 2.0 remains available.
 
-To run the program, give the following commands:
+New Features
 
-```
-g++ --std=c++11 *.cpp -o cvp
-./cvp
-```
+Colorblindness Simulations: The program simulates deuteranomaly, deuteranopia, protanomaly, protanopia, tritanomaly, tritanopia, and achromatopsia.
 
-Here is an example of the program running:
+Percentage Loss: The program calculates the RGB difference between two colors before and after simulating colorblindness. It then calculates the percentage of the original RGB difference that was lost. A higher percentage loss means the simulated colors have become more similar in RGB values.
 
-```
-**version 1.0**
-Welcome! This is the Color Compatibility Checker specifically geared for detecting a color pair's compatibility with red-green color blindness.
-Here are the colors you may choose from:
-1.Red
-2.Orange
-3.Yellow
-4.Green
-5.Blue
-6.Indigo
-7.Violet
-8.Pink
+Educational Information: Users can learn about the seven types of colorblindness by selecting option 6.
 
-Enter color 1 (1-8):
-1
-Enter color 2 (1-8):
-4
+Saving Results: The saved color_results.txt file now includes both contrast and colorblindness comparison results.
 
-1. Check for compatibility of color pair for red-green color blindness
-2. Check for same color
+New C++ Concepts
 
-Enter choice (1 or 2):
-1
-**version 2.0**
-How many colors would you like to test (2-20)? 5
+Classes: A Color class was created using separate Color.h and Color.cpp files. The class stores color information and performs colorblindness calculations.
 
-Enter hex code for color 1: #FF0000
-Enter hex code for color 2: #00FF00
-Enter hex code for color 3: #0000FF
-Enter hex code for color 4: q
+Encapsulation and Information Hiding: Private member variables store the hex code and RGB values. Public member functions allow access to these values without directly modifying them.
 
-Color entry finished. 3 colors saved.
+Constructors: Three constructors allow Color objects to be created using default values, hex codes, or RGB values.
+
+Getters: Getter functions return the private member variables.
+
+Vectors: A vector of Color objects stores the colors entered by the user. The original vector of strings is still used for contrast checking.
+
+Arrays: An array stores the names of the seven types of colorblindness.
+
+Functions: New functions calculate RGB differences, simulate colorblindness, calculate percentage loss, and display results.
+
+Parameters: Pass-by-value is used for hex codes, RGB values, and simulation types. Pass-by-reference is used when comparing Color objects and accessing vectors.
+
+Return Types: Functions return different data types, including string, int, double, Color, and void.
+
+Loops: Three nested loops compare every unique color pair under each type of colorblindness.
+
+Decisions: A switch statement determines which colorblindness simulation to perform. Conditional statements determine whether RGB difference was lost or gained.
+
+File I/O: The existing file output function has been expanded to save colorblindness results alongside contrast results.
+
+How to Use
+
+Enter between 2 and 20 hexadecimal color codes.
 
 1. Compare all color pairs
 2. Check for duplicate colors
 3. Save results to a file
 4. Finish this set
+5. Check colorblind compatibility
+6. Learn about types of colorblindness
 
-Enter choice (1-4): 1
+Option 5 displays the percentage of RGB difference lost or gained under each type of colorblindness.
 
-Color contrast results:
-#FF0000 and #00FF00: 2.91:1
-#FF0000 and #0000FF: 2.15:1
-#00FF00 and #0000FF: 6.26:1
+A loss of 0% means the original RGB difference remains unchanged. A loss of 50% means half of the original RGB difference was lost. A loss of 100% means the simulated colors have identical RGB values.
 
-Warning: Red and green are hard to tell apart for red-green type color blindness!
+Improvements
 
-Test another pair? (y/n): n
+Version 3.0 improves upon the previous deliverable by examining color differences rather than relying only on contrast. The program also prevents division by zero when comparing identical colors.
 
-Done!
-```
+The colorblindness simulations use mathematical coefficients based on research by Machado, Oliveira, and Fernandes (2009). Partial colorblindness simulations use an approximation, while achromatopsia is approximated using grayscale.
+
+The results are experimental estimates of RGB color difference and do not guarantee colorblind accessibility. Users should also consider using labels, symbols, and patterns instead of relying entirely on color.
+
+Research Reference
+
+Machado, Oliveira, and Fernandes (2009). A Physiologically-based Model for Simulation of Color Vision Deficiency.

@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <fstream>
 #include <vector>
@@ -7,6 +6,7 @@
 #include <cctype>  // Found in cplusplus.com.
 #include <cmath>
 #include <limits>  // Found in cplusplus.com.
+#include "Color.h"
 
 using namespace std;
 
@@ -17,6 +17,11 @@ double getLuminance(string hexCode);
 double getContrastRatio(string firstColor, string secondColor);
 void displayResults(const vector<string>& colors, ostream& output);
 void saveResults(const vector<string>& colors);
+void displayColorblindTypes();
+
+// Version 3.0: displays colorblindness comparison results.
+void displayColorblindResults(const vector<Color>& colorObjects,
+                              ostream& output);
 
 int main() {
     char testAgain = 'y';
@@ -24,9 +29,10 @@ int main() {
     //while loop: keeps running while user types 'y' or 'Y'.
 
     //Intro (work in progress).
-    cout << "Welcome to the Color Compatibility Checker 2.0!\n";
+    cout << "Welcome to the Color Compatibility Checker 3.0!\n";
     cout << "Compare hex colors for text/background contrast.\n";
     cout << "Note: Contrast does not guarantee colorblind accessibility.\n";
+    cout << "Explore how color differences change under seven types of colorblindness.\n";
 
     while (testAgain == 'y' || testAgain == 'Y') {
 
@@ -38,6 +44,12 @@ int main() {
 
         while (true) {
             if (!(cin >> colorCount)) {
+
+                // Prevent infinite loops when input ends.
+                if (cin.eof() || cin.bad()) {
+                    return 0;
+                }
+
                 cin.clear();
                 cin.ignore(numeric_limits<streamsize>::max(), '\n');
             }
@@ -48,11 +60,30 @@ int main() {
             cout << "Please enter a whole number from 2 to 20: ";
         }
 
-        // New: vector stores as many hex colors as the user selects.
+        // Vector stores as many hex colors as the user selects.
         vector<string> colors;
         getColors(colors, colorCount);
 
-        // New: allow the user to quit early without losing entered colors.
+        // Prevent further input when the input stream has ended.
+        if (cin.eof() || cin.bad()) {
+            return 0;
+        }
+
+        // Version 3.0: store entered colors as Color objects.
+        vector<Color> colorObjects;
+
+        for (int i = 0; i < static_cast<int>(colors.size()); i++) {
+            Color newColor(colors[i]);
+            colorObjects.push_back(newColor);
+        }
+
+        if (colorObjects.size() >= 2) {
+            cout << "Original RGB difference: "
+                 << colorObjects[0].getColorDifference(colorObjects[1])
+                 << endl;
+        }
+
+        // allow the user to quit early without losing entered colors.
         if (colors.size() < 2) {
             cout << "At least two colors are needed for comparison.\n";
         }
@@ -66,9 +97,17 @@ int main() {
                 cout << "2. Check for duplicate colors\n";
                 cout << "3. Save results to a file\n";
                 cout << "4. Finish this set\n";
-                cout << "Enter choice (1-4): ";
+                cout << "5. Check colorblind compatibility\n";
+                cout << "6. Learn about types of colorblindness\n";
+                cout << "Enter choice (1-6): ";
 
                 if (!(cin >> option)) {
+
+                    // Prevent an infinite loop when input ends.
+                    if (cin.eof() || cin.bad()) {
+                        return 0;
+                    }
+
                     cin.clear();
                     cin.ignore(numeric_limits<streamsize>::max(), '\n');
                     option = 0;
@@ -113,8 +152,16 @@ int main() {
                     case 4:
                         break;
 
+                    case 5:
+                        displayColorblindResults(colorObjects, cout);
+                        break;
+
+                    case 6:
+                        displayColorblindTypes();
+                        break;
+
                     default:
-                        cout << "Invalid choice! Please enter 1, 2, 3, or 4.\n";
+                        cout << "Invalid choice! Please enter 1, 2, 3, 4, 5 or 6.\n";
                         break;
                 }
             }
@@ -124,11 +171,20 @@ int main() {
         cout << "\nWould you like to test another set? (y/n): ";
         cin >> testAgain;
 
+        // Prevent an infinite loop when input ends.
+        if (!cin) {
+            return 0;
+        }
+
         while (testAgain != 'y' && testAgain != 'Y' &&
                testAgain != 'n' && testAgain != 'N') {
 
             cout << "Please enter y or n: ";
             cin >> testAgain;
+
+            if (!cin) {
+                return 0;
+            }
         }
 
         cout << "\n";
@@ -167,6 +223,11 @@ void getColors(vector<string>& colors, int count) {
             cout << "Enter hex code for color " << i + 1
                  << " (example #FF0000, or Q to quit): ";
             cin >> hexCode;
+
+            // Prevent an infinite loop when input ends.
+            if (!cin) {
+                return;
+            }
 
             // New: quit color entry without losing previous colors.
             if (hexCode == "Q" || hexCode == "q") {
@@ -268,7 +329,7 @@ void saveResults(const vector<string>& colors) {
         return;
     }
 
-    outputFile << "Color Compatibility Checker 2.0\n";
+    outputFile << "Color Compatibility Checker 3.0\n";
     outputFile << "Entered colors:\n";
 
     for (int i = 0; i < static_cast<int>(colors.size()); i++) {
@@ -277,8 +338,98 @@ void saveResults(const vector<string>& colors) {
 
     displayResults(colors, outputFile);
 
+    // Version 3.0: create Color objects for the saved report.
+    vector<Color> colorObjects;
+
+    for (int i = 0; i < static_cast<int>(colors.size()); i++) {
+        Color newColor(colors[i]);
+        colorObjects.push_back(newColor);
+    }
+
+    // Save colorblindness results alongside contrast results.
+    displayColorblindResults(colorObjects, outputFile);
+
     outputFile.close();
 
     cout << "Results saved to color_results.txt\n";
     cout << "Note: Saving again will replace the previous report.\n";
+}
+
+// Version 3.0: compares each color pair under seven
+// different types of color vision deficiency.
+void displayColorblindResults(const vector<Color>& colorObjects,
+                              ostream& output) {
+
+    string types[7] = {
+        "Deuteranomaly (approximation)",
+        "Deuteranopia",
+        "Protanomaly (approximation)",
+        "Protanopia",
+        "Tritanomaly (approximation)",
+        "Tritanopia (approximation)",
+        "Achromatopsia (grayscale approximation)"
+    };
+
+    output << "\nColorblindness compatibility results:\n";
+    output << "Relative loss of RGB color difference:\n";
+    output << fixed << setprecision(2);
+
+    for (int i = 0; i < static_cast<int>(colorObjects.size()); i++) {
+        for (int j = i + 1;
+             j < static_cast<int>(colorObjects.size()); j++) {
+
+            output << "\n" << colorObjects[i].getHexCode()
+                   << " and " << colorObjects[j].getHexCode()
+                   << ":\n";
+
+            double originalDifference =
+                colorObjects[i].getColorDifference(colorObjects[j]);
+
+            output << "Original RGB difference: "
+                   << originalDifference << "\n";
+
+            // Prevent percentage calculations for identical colors.
+            if (originalDifference == 0) {
+                output << "Identical colors. Percentage loss "
+                       << "cannot be calculated.\n";
+            }
+            else {
+                // Test all seven types of color vision deficiency.
+                for (int type = 1; type <= 7; type++) {
+
+                    double loss = colorObjects[i].getPercentageLoss(
+                        colorObjects[j], type);
+
+                    output << types[type - 1] << ": ";
+
+                    if (loss >= 0) {
+                        output << loss << "% difference lost\n";
+                    }
+                    else {
+                        output << -loss << "% difference gained\n";
+                    }
+                }
+            }
+        }
+    }
+
+    output << "\nThese percentages measure estimated RGB differences,\n";
+    output << "not guaranteed colorblind accessibility.\n";
+    output << "Consider using labels, symbols, or patterns.\n";
+}
+
+// Version 3.0: explains different types of color vision deficiency.
+void displayColorblindTypes() {
+    cout << "\nTypes of colorblindness:\n";
+    cout << "Deuteranomaly: altered green perception.\n";
+    cout << "Deuteranopia: absent green-sensitive cone function.\n";
+    cout << "Protanomaly: altered red perception.\n";
+    cout << "Protanopia: absent red-sensitive cone function.\n";
+    cout << "Tritanomaly: altered blue perception.\n";
+    cout << "Tritanopia: absent blue-sensitive cone function.\n";
+    cout << "Achromatopsia: little or no color perception.\n";
+
+    cout << "\nHigher percentage loss means the simulated colors\n";
+    cout << "have become more similar in RGB values.\n";
+    cout << "Results are estimates, not accessibility guarantees.\n";
 }
